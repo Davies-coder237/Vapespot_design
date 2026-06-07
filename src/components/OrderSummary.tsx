@@ -116,36 +116,41 @@ export function OrderSummary() {
       </div>
 
       {/* ── Payment notice ── */}
-      <div className="bg-[#F3F0FF] border border-[#E4DEFF] p-4 space-y-4">
+      <div className="bg-[#F0EEFF] p-5 space-y-5">
+        {/* Header */}
         <div className="flex items-start gap-3">
-          <ShieldAlert className="h-5 w-5 text-[#7C3AED] shrink-0 mt-0.5" />
+          <ShieldAlert className="h-6 w-6 text-[#5B3DF5] shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-[#7C3AED] text-[14px]">
+            <p className="font-extrabold text-[#5B3DF5] text-[17px] leading-tight">
               Payment is required before delivery.
             </p>
-            <p className="text-[12px] text-[#6E6E73] mt-1">
+            <p className="text-[13px] text-[#6E6E73] mt-1.5 leading-snug">
               Your order will be processed after payment confirmation.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        {/* Divider */}
+        <div className="border-t border-[#DDD6FF]" />
+
+        {/* Methods */}
+        <div className="grid grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#EAE3FF] flex items-center justify-center text-[#7C3AED] shrink-0">
-              <Wallet className="h-5 w-5" />
+            <div className="h-12 w-12 rounded-full bg-[#DDD6FF] flex items-center justify-center text-[#5B3DF5] shrink-0">
+              <Wallet className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[13px] font-bold text-black">PayID</p>
-              <p className="text-[11px] text-[#6E6E73]">Accepted</p>
+              <p className="text-[15px] font-bold text-black">PayID</p>
+              <p className="text-[12px] text-[#6E6E73]">Accepted</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#EAE3FF] flex items-center justify-center text-[#7C3AED] shrink-0">
-              <Landmark className="h-5 w-5" />
+            <div className="h-12 w-12 rounded-full bg-[#DDD6FF] flex items-center justify-center text-[#5B3DF5] shrink-0">
+              <Landmark className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[13px] font-bold text-black">Bank Transfer</p>
-              <p className="text-[11px] text-[#6E6E73]">Accepted</p>
+              <p className="text-[15px] font-bold text-black">Bank Transfer</p>
+              <p className="text-[12px] text-[#6E6E73]">Accepted</p>
             </div>
           </div>
         </div>

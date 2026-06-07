@@ -23,8 +23,8 @@ function Home() {
         <CategoryCarousel />
         <TrendingProducts />
         <BrandCarousel />
-        <Reassurance />
       </div>
+      <Reassurance />
     </div>
   );
 }
