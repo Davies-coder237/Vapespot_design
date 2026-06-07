@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/types";
@@ -20,6 +20,7 @@ export function ProductDetails({ product }: { product: Product }) {
   const { add } = useMyList();
   const [related, setRelated] = useState<Product[]>([]);
   const [crumbs, setCrumbs] = useState<{ label: string; href?: string }[]>([]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,18 +32,29 @@ export function ProductDetails({ product }: { product: Product }) {
       if (cancelled || !leaf) return;
       const rest = leaf.products.filter((p) => p.id !== product.id).slice(0, 10);
       setRelated(rest);
-      setCrumbs(
-        hit.path.map((p) => ({ label: p })),
-      );
+      setCrumbs(hit.path.map((p) => ({ label: p })));
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [product.id]);
+
+  // Infinite scroll for "You May Also Like"
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || related.length === 0) return;
+    const handleScroll = () => {
+      const half = el.scrollWidth / 2;
+      if (el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+      }
+    };
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [related]);
+
+  const doubledRelated = [...related, ...related];
 
   return (
     <article className="pb-8">
-      {/* Full-bleed image */}
       <div className="w-full bg-white flex items-center justify-center" style={{ height: "min(60vw, 500px)", minHeight: 280 }}>
         <img
           src={productCard(product)}
@@ -53,7 +65,6 @@ export function ProductDetails({ product }: { product: Product }) {
       </div>
 
       <div className="px-4 md:px-6 space-y-6 pt-4">
-        {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-xs text-[#6E6E73] capitalize flex-wrap">
           <Link to="/" className="text-[#7C3AED] hover:underline">Home</Link>
           {crumbs.map((c, i) => (
@@ -89,7 +100,7 @@ export function ProductDetails({ product }: { product: Product }) {
               add(product.id, qty);
               toast.success(`Added ${qty} × ${product.name} to your list`);
             }}
-            className="flex-1 h-11 inline-flex items-center justify-center gap-2 bg-black text-white text-[15px] font-semibold rounded-[10px] hover:opacity-90"
+            className="flex-1 h-11 inline-flex items-center justify-center gap-2 bg-black text-white text-[15px] font-semibold rounded-none hover:opacity-90"
           >
             <Plus className="h-4 w-4" strokeWidth={2.5} />
             Add to My List
@@ -108,12 +119,13 @@ export function ProductDetails({ product }: { product: Product }) {
           <section className="space-y-3 -mx-4 md:-mx-6">
             <h2 className="text-lg font-bold text-black px-4 md:px-6">You May Also Like</h2>
             <div
+              ref={scrollerRef}
               className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4"
               style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
             >
-              {related.map((p) => (
+              {doubledRelated.map((p, i) => (
                 <div
-                  key={p.id}
+                  key={`${p.id}-${i}`}
                   className="shrink-0 w-[85vw] max-w-[420px]"
                   style={{ scrollSnapAlign: "start" }}
                 >

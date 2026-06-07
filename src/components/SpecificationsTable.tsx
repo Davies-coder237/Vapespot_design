@@ -21,7 +21,7 @@ export function SpecificationsTable({ specs }: { specs: Record<string, string> }
           <dt className="bg-[#F7F7F8] px-5 py-5 text-[15px] text-[#6E6E73]">
             {formatKey(k)}
           </dt>
-          <dd className="px-5 py-5 text-[15px] text-black">{v}</dd>
+          <dd className="bg-[#FDFCF9] px-5 py-5 text-[15px] text-black">{v}</dd>
         </div>
       ))}
     </dl>
