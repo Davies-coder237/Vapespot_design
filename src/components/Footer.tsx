@@ -4,7 +4,7 @@ import { TELEGRAM_HANDLE } from "@/lib/telegram";
 
 export function Footer() {
   return (
-    <footer className="mt-4 bg-white">
+    <footer className="bg-white">
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-5">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center">
           <Link to="/" className="flex items-center" aria-label="Vape Spot">

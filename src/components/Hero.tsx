@@ -18,16 +18,16 @@ export function Hero() {
         />
       </picture>
 
-      {/* Only the Contact us button, anchored to the bottom of the image */}
-      <div className="absolute inset-x-0 bottom-0 flex justify-center px-6 pb-6 md:pb-10">
+      {/* Button placed below the product visuals, above the bottom edge */}
+      <div className="absolute inset-x-0 bottom-[12%] flex justify-center px-6 md:bottom-[18%]">
         <a
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-black text-white font-semibold rounded-[10px] px-7 py-3.5 hover:opacity-90 transition-opacity text-sm md:text-base"
+          className="inline-flex items-center gap-2 bg-black text-white font-semibold rounded-none px-8 py-4 hover:opacity-90 transition-opacity text-sm md:text-base"
         >
           <Send className="h-4 w-4" strokeWidth={2} />
-          Contact us
+          Contact us on Telegram
         </a>
       </div>
     </section>

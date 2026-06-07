@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <div className="space-y-10 pb-2">
+    <div className="space-y-10">
       <Hero />
       <div className="max-w-7xl mx-auto w-full space-y-10">
         <CategoryCarousel />
