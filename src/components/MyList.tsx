@@ -134,19 +134,17 @@ export function MyList() {
         })}
       </div>
 
-      {/* Telegram CTA */}
+      {/* Order CTA */}
       <div className="px-4 mt-6 space-y-2">
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          to="/order-summary"
           className="w-full inline-flex items-center justify-center gap-2 bg-black text-white rounded-none py-5 text-[16px] font-bold hover:opacity-90 transition-opacity"
         >
           <Send className="h-4 w-4" strokeWidth={2} />
-          Contact us on Telegram
-        </a>
+          Contact on Telegram
+        </Link>
         <p className="text-center text-xs text-[#9E9E9E]">
-          Send your list to us on Telegram to place your order.
+          Review your order before sending.
         </p>
       </div>
     </div>
