@@ -196,6 +196,8 @@ function CategoryPage() {
                 page={safePage}
                 totalPages={totalPages}
                 onChange={goToPage}
+                totalItems={filtered.length}
+                itemsPerPage={PRODUCTS_PER_PAGE}
               />
             </>
           )}

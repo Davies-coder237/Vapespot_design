@@ -10,7 +10,7 @@ export function SpecificationsTable({ specs }: { specs: Record<string, string> }
   const entries = Object.entries(specs);
   if (entries.length === 0) return null;
   return (
-    <dl className="overflow-hidden rounded-2xl">
+    <dl className="overflow-hidden">
       {entries.map(([k, v], i) => (
         <div
           key={k}

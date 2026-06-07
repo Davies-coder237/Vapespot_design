@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { loadTrendingProducts } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
@@ -23,42 +22,39 @@ export function TrendingProducts() {
       .catch(() => setItems([]));
   }, []);
 
+  // Seamless infinite scroll: duplicate items, silently reset when passing midpoint
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || items.length === 0) return;
+
+    const handleScroll = () => {
+      const half = el.scrollWidth / 2;
+      if (el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+      }
+    };
+
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [items]);
+
   if (items.length === 0) return null;
 
-  const scrollBy = (amount: number) =>
-    scrollerRef.current?.scrollBy({ left: amount, behavior: "smooth" });
+  const doubled = [...items, ...items];
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between px-4 md:px-6">
-        <h2 className="text-xl md:text-2xl font-bold text-black">Trending Products</h2>
-        <div className="hidden md:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scrollBy(-320)}
-            aria-label="Scroll left"
-            className="h-10 w-10 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollBy(320)}
-            aria-label="Scroll right"
-            className="h-10 w-10 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <h2 className="text-xl md:text-2xl font-bold text-black px-4 md:px-6">
+        Trending Products
+      </h2>
       <div
         ref={scrollerRef}
-        className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4"
+        className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4 scrollbar-none"
         style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
-        {items.map((p) => (
+        {doubled.map((p, i) => (
           <div
-            key={p.id}
+            key={`${p.id}-${i}`}
             className="shrink-0 w-[85vw] max-w-[420px]"
             style={{ scrollSnapAlign: "start" }}
           >
