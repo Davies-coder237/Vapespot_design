@@ -26,25 +26,70 @@ export function ordersTotal(lines: OrderLine[]): number {
 
 function fmt(p: number | null | undefined): string {
   if (p == null) return "Price on request";
-  return `A$ ${p.toFixed(2)}`;
+  return `A$${p.toFixed(2)}`;
 }
 
 export function buildTelegramMessage(lines: OrderLine[]): string {
   if (lines.length === 0) {
-    return "🛒 NOUVELLE COMMANDE — VAPE SPOT\n\nHi! I'd like to place an order.";
+    return "Hello! I'd like to place an order on Vape Spot.";
   }
-  const header = "🛒 NOUVELLE COMMANDE — VAPE SPOT";
-  const productsHeader = "📦 Produits :";
-  const body = lines
-    .map((l) => {
-      const flavour = l.product.series ? ` (${l.product.series})` : "";
-      const total = l.product.price_aud == null ? "Price on request" : fmt(lineTotal(l));
-      return `- ${l.product.name}${flavour} × ${l.quantity} — ${total}`;
-    })
-    .join("\n\n");
-  const total = `💰 Total estimé : ${fmt(ordersTotal(lines))} AUD`;
-  const payment = "💳 Paiement : PayID ou Bank Transfer\n⚠️ Paiement requis avant livraison";
-  return `${header}\n\n${productsHeader}\n\n${body}\n\n${total}\n\n${payment}`;
+
+  const date = new Date().toLocaleDateString("en-AU", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
+  const divider = "─────────────────────────";
+
+  const header = [
+    "🛒  NEW ORDER — VAPE SPOT",
+    `📅  ${date}`,
+  ].join("\n");
+
+  const productLines = lines.map((l, i) => {
+    const series = l.product.series ? ` — ${l.product.series}` : "";
+    const brand = l.product.brand ? `${l.product.brand} · ` : "";
+    const specEntries = Object.entries(l.product.specs || {}).slice(0, 2);
+    const specs = specEntries.length
+      ? `     📌 ${specEntries.map(([, v]) => v).join(" / ")}`
+      : "";
+    const total =
+      l.product.price_aud == null
+        ? "Price on request"
+        : `${fmt(l.product.price_aud)} × ${l.quantity} = ${fmt(lineTotal(l))}`;
+
+    return [
+      `${i + 1}. ${brand}${l.product.name}${series}`,
+      specs,
+      `     💰 ${total}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  });
+
+  const totalLine = `ESTIMATED TOTAL:  ${fmt(ordersTotal(lines))} AUD`;
+
+  const payment = [
+    "💳  PAYMENT",
+    "    PayID or Bank Transfer accepted.",
+    "    ⚠️  Payment is required before delivery.",
+  ].join("\n");
+
+  const footer = "Reply to this message to confirm your order. Thank you! 🙏";
+
+  return [
+    header,
+    divider,
+    "📦  PRODUCTS\n",
+    productLines.join("\n\n"),
+    divider,
+    totalLine,
+    divider,
+    payment,
+    divider,
+    footer,
+  ].join("\n");
 }
 
 export function buildTelegramUrl(message: string, handle = TELEGRAM_HANDLE): string {
