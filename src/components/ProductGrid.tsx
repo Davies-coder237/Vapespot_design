@@ -12,7 +12,7 @@ export function ProductGrid({
     return <p className="text-[#6E6E73] px-4">Aucun produit trouvé.</p>;
   }
   return (
-    <div className="px-4 flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {products.map((p) => (
         <ProductCard
           key={p.id}
