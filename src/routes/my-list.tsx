@@ -21,7 +21,7 @@ function MyListPage() {
             </span>
           )}
         </div>
-        <p className="text-sm text-[#7C3AED] font-medium">Your saved products</p>
+        <p className="text-sm text-[#6E6E73]">Your saved products</p>
       </div>
       <MyList />
     </div>
