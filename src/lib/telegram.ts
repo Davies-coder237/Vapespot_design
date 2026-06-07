@@ -42,54 +42,26 @@ export function buildTelegramMessage(lines: OrderLine[]): string {
 
   const divider = "─────────────────────────";
 
-  const header = [
-    "🛒  NEW ORDER — VAPE SPOT",
-    `📅  ${date}`,
-  ].join("\n");
+  const header = `🛒  NEW ORDER — VAPE SPOT\n📅  ${date}`;
 
-  const productLines = lines.map((l, i) => {
-    const series = l.product.series ? ` — ${l.product.series}` : "";
-    const brand = l.product.brand ? `${l.product.brand} · ` : "";
-    const specEntries = Object.entries(l.product.specs || {}).slice(0, 2);
-    const specs = specEntries.length
-      ? `     📌 ${specEntries.map(([, v]) => v).join(" / ")}`
-      : "";
-    const total =
-      l.product.price_aud == null
-        ? "Price on request"
-        : `${fmt(l.product.price_aud)} × ${l.quantity} = ${fmt(lineTotal(l))}`;
+  const productLines = lines
+    .map((l, i) => {
+      const unit = l.product.price_aud == null ? "Price on request" : fmt(l.product.price_aud);
+      const total = l.product.price_aud == null ? "—" : fmt(lineTotal(l));
+      return `${i + 1}. ${l.product.name}\n     ${unit} × ${l.quantity} = ${total}`;
+    })
+    .join("\n\n");
 
-    return [
-      `${i + 1}. ${brand}${l.product.name}${series}`,
-      specs,
-      `     💰 ${total}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-  });
-
-  const totalLine = `ESTIMATED TOTAL:  ${fmt(ordersTotal(lines))} AUD`;
+  const totalLine = `TOTAL:  ${fmt(ordersTotal(lines))} AUD`;
 
   const payment = [
     "💳  PAYMENT",
-    "    PayID or Bank Transfer accepted.",
-    "    ⚠️  Payment is required before delivery.",
+    "    PayID or Bank Transfer — payment required before delivery.",
   ].join("\n");
 
-  const footer = "Reply to this message to confirm your order. Thank you! 🙏";
+  const footer = "Please reply to confirm this order. Thank you! 🙏";
 
-  return [
-    header,
-    divider,
-    "📦  PRODUCTS\n",
-    productLines.join("\n\n"),
-    divider,
-    totalLine,
-    divider,
-    payment,
-    divider,
-    footer,
-  ].join("\n");
+  return [header, divider, "📦  ORDER\n", productLines, divider, totalLine, divider, payment, divider, footer].join("\n");
 }
 
 export function buildTelegramUrl(message: string, handle = TELEGRAM_HANDLE): string {

@@ -61,7 +61,6 @@ export function OrderSummary() {
 
         <ul>
           {lines.map((l, i) => {
-            const firstSpec = Object.values(l.product.specs || {})[0];
             return (
               <li
                 key={l.product.id}
@@ -71,7 +70,7 @@ export function OrderSummary() {
               >
                 {/* Product info */}
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-[60px] h-[60px] shrink-0">
+                  <div className="w-[52px] h-[52px] shrink-0">
                     <img
                       src={productCard(l.product)}
                       alt={l.product.name}
@@ -79,21 +78,9 @@ export function OrderSummary() {
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-bold text-black leading-tight line-clamp-2">
-                      {l.product.name}
-                    </p>
-                    {l.product.series && (
-                      <p className="text-[12px] text-[#7C3AED] font-medium mt-0.5">
-                        {l.product.series}
-                      </p>
-                    )}
-                    {firstSpec && (
-                      <span className="inline-block mt-1 text-[11px] bg-[#F5F5F7] px-2 py-0.5 text-[#6E6E73]">
-                        {firstSpec}
-                      </span>
-                    )}
-                  </div>
+                  <p className="text-[14px] font-semibold text-black leading-tight line-clamp-2 min-w-0">
+                    {l.product.name}
+                  </p>
                 </div>
 
                 {/* Price */}
