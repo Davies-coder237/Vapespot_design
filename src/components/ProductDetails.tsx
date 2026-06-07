@@ -107,9 +107,18 @@ export function ProductDetails({ product }: { product: Product }) {
         {related.length > 0 && (
           <section className="space-y-3 -mx-4 md:-mx-6">
             <h2 className="text-lg font-bold text-black px-4 md:px-6">You May Also Like</h2>
-            <div className="flex flex-col gap-3">
+            <div
+              className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4"
+              style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+            >
               {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <div
+                  key={p.id}
+                  className="shrink-0 w-[85vw] max-w-[420px]"
+                  style={{ scrollSnapAlign: "start" }}
+                >
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </section>
