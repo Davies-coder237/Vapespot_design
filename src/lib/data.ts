@@ -187,26 +187,26 @@ export function resolveLeaf(
 
 const CATEGORY_IMAGE_ALIASES: Record<string, string> = { tabac: "tobacco" };
 
-const _NI = "/images/photo%20sortie%20categorie";
+const _NI = "/images/newcat";
 
 const SUB_IMAGE_MAP: Record<string, string> = {
-  "coils-&-atomizers": `${_NI}/coils-%26-atomizers.webp`,
-  "tanks-&-glass": `${_NI}/tanks-%26-glass.webp`,
-  "batteries-&-chargers": `${_NI}/batteries-%26-chargers.webp`,
-  "tools-&-diy": `${_NI}/tools-%26-diy.webp`,
+  "coils-&-atomizers": `${_NI}/coils-atomizers.webp`,
+  "tanks-&-glass": `${_NI}/tanks-glass.webp`,
+  "batteries-&-chargers": `${_NI}/batteries-chargers.webp`,
+  "tools-&-diy": `${_NI}/tools-diy.webp`,
   "gummies": `${_NI}/edibles-gummies.webp`,
   "concentrate-wax": `${_NI}/concentrate-wax.webp`,
 };
 
 const SUBSUB_IMAGE_MAP: Record<string, string> = {
-  "coils-&-atomizers/coils": `${_NI}/coils-%26-atomizers-coils.webp`,
-  "coils-&-atomizers/atomizers": `${_NI}/coils-%26-atomizers-atomizers.webp`,
-  "tanks-&-glass/tanks": `${_NI}/tanks-%26-glass-tanks.webp`,
-  "tanks-&-glass/glass": `${_NI}/tanks-%26-glass-glass.webp`,
-  "tools-&-diy/tools": `${_NI}/tools-%26-diy-tools.webp`,
-  "tools-&-diy/drip-tips": `${_NI}/tools-%26-diy-drip-tips.webp`,
-  "tools-&-diy/diy-supplies": `${_NI}/tools-%26-diy-diy-supplies.webp`,
-  "tools-&-diy/other": `${_NI}/tools-%26-diy-other.webp`,
+  "coils-&-atomizers/coils": `${_NI}/coils-atomizers-coils.webp`,
+  "coils-&-atomizers/atomizers": `${_NI}/coils-atomizers-atomizers.webp`,
+  "tanks-&-glass/tanks": `${_NI}/tanks-glass-tanks.webp`,
+  "tanks-&-glass/glass": `${_NI}/tanks-glass-glass.webp`,
+  "tools-&-diy/tools": `${_NI}/tools-diy-tools.webp`,
+  "tools-&-diy/drip-tips": `${_NI}/tools-diy-drip-tips.webp`,
+  "tools-&-diy/diy-supplies": `${_NI}/tools-diy-diy-supplies.webp`,
+  "tools-&-diy/other": `${_NI}/tools-diy-other.webp`,
   "dry-herb/portable": `${_NI}/dry-herb-portable.webp`,
   "dry-herb/desktop": `${_NI}/dry-herb-desktop.webp`,
   "concentrate-wax/portable": `${_NI}/concentrate-wax-portable.webp`,
