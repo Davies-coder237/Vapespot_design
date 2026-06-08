@@ -7,23 +7,10 @@ import {
   loadMeta,
   onImageError,
   subcategoryImage,
+  subSubImage,
 } from "@/lib/data";
 import type { NavNode } from "@/lib/data";
 
-function initials(label: string) {
-  return label.split(/[\s-]+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-}
-
-function Placeholder({ label, size = 36 }: { label: string; size?: number }) {
-  return (
-    <div
-      style={{ width: size, height: size }}
-      className="rounded-lg bg-gradient-to-br from-[#C9A84C] to-[#E8C97A] text-white font-semibold flex items-center justify-center text-xs shrink-0"
-    >
-      {initials(label)}
-    </div>
-  );
-}
 
 export function CategoryCarousel() {
   const [tree, setTree] = useState<NavNode[]>([]);
@@ -197,7 +184,12 @@ export function CategoryCarousel() {
                       search={{ sub: activeSub!.slug, subsub: ss.slug }}
                       className="flex items-center gap-3 py-4"
                     >
-                      <Placeholder label={ss.label} size={36} />
+                      <img
+                        src={subSubImage(activeSub!.slug, ss.slug)}
+                        alt=""
+                        className="h-9 w-9 object-contain shrink-0"
+                        onError={onImageError}
+                      />
                       <span className="text-[15px] text-black flex-1 capitalize">
                         {ss.label}
                       </span>
