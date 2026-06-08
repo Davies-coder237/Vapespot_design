@@ -67,7 +67,7 @@ export function CategoryCarousel() {
 
           const inner = (
             <>
-              <div className="h-24 w-24 flex items-center justify-center">
+              <div className="h-28 w-28 flex items-center justify-center">
                 <img
                   src={categoryImage(cat.slug)}
                   alt=""
@@ -137,7 +137,7 @@ export function CategoryCarousel() {
                     <span className="text-[15px] text-black flex-1 text-left capitalize">
                       {sub.label}
                     </span>
-                    <span className="text-xs text-[#9E9E9E]">{sub.count}</span>
+                    <span className="text-xs font-semibold text-[#7C3AED]">{sub.count}</span>
                     <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                   </>
                 );
@@ -193,7 +193,7 @@ export function CategoryCarousel() {
                       <span className="text-[15px] text-black flex-1 capitalize">
                         {ss.label}
                       </span>
-                      <span className="text-xs text-[#9E9E9E]">{ss.count}</span>
+                      <span className="text-xs font-semibold text-[#7C3AED]">{ss.count}</span>
                       <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                     </Link>
                   </li>

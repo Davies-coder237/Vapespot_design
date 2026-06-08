@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { brandImage, onImageError } from "@/lib/data";
 
@@ -25,28 +24,23 @@ export function BrandCarousel() {
     <section className="space-y-4">
       <div className="flex items-center justify-between px-4 md:px-6">
         <h2 className="text-xl md:text-2xl font-bold text-black">Top Brands</h2>
-        <div className="flex items-center gap-3">
-          <Link to="/products" className="text-sm font-medium text-black hover:opacity-70">
-            View all →
-          </Link>
-          <div className="hidden md:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => scrollBy(-300)}
-              aria-label="Scroll left"
-              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollBy(300)}
-              aria-label="Scroll right"
-              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="hidden md:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => scrollBy(-300)}
+            aria-label="Scroll left"
+            className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollBy(300)}
+            aria-label="Scroll right"
+            className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F5F5F7]"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
@@ -56,11 +50,10 @@ export function BrandCarousel() {
         style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
         {BRANDS.map((b) => (
-          <Link
+          <div
             key={b.slug}
-            to="/products"
             aria-label={b.label}
-            className="shrink-0 basis-1/2 md:basis-1/3 h-44 md:h-48 px-3 flex items-center justify-center hover:opacity-70 transition-opacity"
+            className="shrink-0 basis-1/2 md:basis-1/3 h-44 md:h-48 px-3 flex items-center justify-center"
             style={{ scrollSnapAlign: "start" }}
           >
             <img
@@ -70,7 +63,7 @@ export function BrandCarousel() {
               onError={onImageError}
               className="h-32 md:h-36 max-w-full object-contain"
             />
-          </Link>
+          </div>
         ))}
       </div>
     </section>

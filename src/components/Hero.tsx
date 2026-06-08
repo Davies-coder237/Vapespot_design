@@ -18,8 +18,8 @@ export function Hero() {
         />
       </picture>
 
-      {/* Button placed below the cigarettes, above the reassurance zone */}
-      <div className="absolute inset-x-0 bottom-[30%] flex justify-center px-6 md:bottom-[32%]">
+      {/* Mobile: between vapes and reassurance | Desktop: left side, at reassurance level */}
+      <div className="absolute inset-x-0 bottom-[20%] flex justify-center px-6 md:inset-x-auto md:left-12 md:bottom-[8%] md:justify-start">
         <a
           href={telegramUrl}
           target="_blank"

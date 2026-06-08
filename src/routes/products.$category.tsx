@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Search, Tag, DollarSign, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, Tag, DollarSign, X, SlidersHorizontal } from "lucide-react";
 import {
   formatPrice,
   loadLeafFile,
@@ -246,6 +246,14 @@ function MobileFilters({
 
   return (
     <div className="md:hidden px-4 space-y-2">
+      {/* Filters label */}
+      <div className="flex items-center gap-1.5">
+        <SlidersHorizontal className="h-3 w-3 text-[#9E9E9E]" />
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-[#9E9E9E]">
+          Filtres
+        </span>
+      </div>
+
       {/* Pill row */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {/* Brand pill / tag */}
@@ -419,9 +427,9 @@ function MobileFilters({
       <Sheet open={priceOpen} onOpenChange={setPriceOpen}>
         <SheetContent
           side="bottom"
-          className="h-auto bg-white border-0 p-0 [&>button]:hidden flex flex-col"
+          className="h-[50vh] bg-white border-0 p-0 [&>button]:hidden overflow-y-auto"
         >
-          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0]">
+          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] sticky top-0 bg-white z-10">
             <h2 className="text-[18px] font-bold text-black">Price</h2>
             <button type="button" onClick={() => setPriceOpen(false)} className="p-1">
               <X className="h-5 w-5 text-[#6E6E73]" />
@@ -432,12 +440,12 @@ function MobileFilters({
           <button
             type="button"
             onClick={() => { setPriceOpen(false); navTo({ brand, series, price: undefined }); }}
-            className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA]"
+            className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
           >
             <span className={`text-[15px] ${!price ? "font-bold text-black" : "text-[#6E6E73]"}`}>
               Any Price
             </span>
-            {!price && <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />}
+            {!price && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
           </button>
 
           {PRICE_RANGES.map((r) => (
@@ -445,15 +453,15 @@ function MobileFilters({
               key={r.key}
               type="button"
               onClick={() => { setPriceOpen(false); navTo({ brand, series, price: r.key }); }}
-              className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA]"
+              className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
             >
               <span className={`text-[15px] ${price === r.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
                 {r.label}
               </span>
-              {price === r.key && <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />}
+              {price === r.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
             </button>
           ))}
-          <div className="h-6" />
+          <div className="h-8" />
         </SheetContent>
       </Sheet>
     </div>
