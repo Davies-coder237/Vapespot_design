@@ -13,6 +13,7 @@ import {
   loadMeta,
   onImageError,
   subcategoryImage,
+  subSubImage,
 } from "@/lib/data";
 import type { NavNode } from "@/lib/data";
 import { useMyList } from "@/lib/storage";
@@ -314,7 +315,7 @@ export function Sidebar({
                   className="flex items-center gap-3 px-2 py-3 hover:bg-[#F5F5F7] transition-colors"
                 >
                   <img
-                    src={subcategoryImage(ss.slug)}
+                    src={subSubImage(page.sub.slug, ss.slug)}
                     alt=""
                     className="h-10 w-10 object-contain shrink-0"
                     onError={onImageError}
