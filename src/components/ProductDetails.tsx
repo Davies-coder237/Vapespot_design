@@ -30,8 +30,19 @@ export function ProductDetails({ product }: { product: Product }) {
       if (!hit) return;
       const leaf = await loadLeafFile(hit.file);
       if (cancelled || !leaf) return;
-      const rest = leaf.products.filter((p) => p.id !== product.id).slice(0, 10);
-      setRelated(rest);
+      const all = leaf.products;
+      const curIdx = all.findIndex((p) => p.id === product.id);
+      const total = all.length;
+      const seen = new Set<string>();
+      const pool: Product[] = [];
+      for (let i = 1; i <= 5; i++) {
+        const b = all[((curIdx - i) + total) % total];
+        const a = all[(curIdx + i) % total];
+        if (b.id !== product.id && !seen.has(b.id)) { seen.add(b.id); pool.push(b); }
+        if (a.id !== product.id && !seen.has(a.id)) { seen.add(a.id); pool.push(a); }
+      }
+      const shuffled = pool.sort(() => Math.random() - 0.5);
+      setRelated(shuffled);
       setCrumbs(hit.path.map((p) => ({ label: p })));
     })();
     return () => { cancelled = true; };

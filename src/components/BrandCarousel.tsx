@@ -60,7 +60,7 @@ export function BrandCarousel() {
             key={b.slug}
             to="/products"
             aria-label={b.label}
-            className="shrink-0 basis-1/2 md:basis-1/3 h-40 md:h-44 px-4 flex items-center justify-center hover:opacity-70 transition-opacity"
+            className="shrink-0 basis-1/2 md:basis-1/3 h-44 md:h-48 px-3 flex items-center justify-center hover:opacity-70 transition-opacity"
             style={{ scrollSnapAlign: "start" }}
           >
             <img
@@ -68,7 +68,7 @@ export function BrandCarousel() {
               alt={b.label}
               loading="lazy"
               onError={onImageError}
-              className="h-28 md:h-32 max-w-full object-contain"
+              className="h-32 md:h-36 max-w-full object-contain"
             />
           </Link>
         ))}

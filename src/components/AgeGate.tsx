@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useAgeVerified } from "@/lib/storage";
-import logoAsset from "@/assets/logo-vapespot.webp.asset.json";
 
 export function AgeGate({ children }: { children: React.ReactNode }) {
   const { verified, verify } = useAgeVerified();
@@ -13,7 +12,7 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6 py-10">
           <div className="w-full max-w-sm flex flex-col items-center text-center">
             <img
-              src={logoAsset.url}
+              src="/images/cat/logo-vapespot.webp"
               alt="Vape Spot"
               className="h-12 w-auto object-contain"
             />

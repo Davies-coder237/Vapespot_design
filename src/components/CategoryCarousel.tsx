@@ -80,7 +80,7 @@ export function CategoryCarousel() {
 
           const inner = (
             <>
-              <div className="h-20 w-20 flex items-center justify-center">
+              <div className="h-24 w-24 flex items-center justify-center">
                 <img
                   src={categoryImage(cat.slug)}
                   alt=""

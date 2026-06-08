@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Filter, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, Tag, DollarSign, X } from "lucide-react";
 import {
   formatPrice,
   loadLeafFile,
@@ -8,6 +8,7 @@ import {
   onImageError,
   resolveLeaf,
   subcategoryImage,
+  subSubImage,
 } from "@/lib/data";
 import type { CategoryMeta, LeafFile, SubCategoryMeta } from "@/lib/types";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -15,18 +16,24 @@ import { Pagination } from "@/components/Pagination";
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 
 const PRODUCTS_PER_PAGE = 100;
+
+const PRICE_RANGES = [
+  { key: "under20", label: "Under A$20", test: (p: number) => p < 20 },
+  { key: "20to50", label: "A$20 – A$50", test: (p: number) => p >= 20 && p < 50 },
+  { key: "50to100", label: "A$50 – A$100", test: (p: number) => p >= 50 && p < 100 },
+  { key: "100to200", label: "A$100 – A$200", test: (p: number) => p >= 100 && p < 200 },
+  { key: "over200", label: "A$200+", test: (p: number) => p >= 200 },
+] as const;
 
 type Search = {
   sub?: string;
   subsub?: string;
   brand?: string;
   series?: string;
+  price?: string;
 };
 
 export const Route = createFileRoute("/products/$category")({
@@ -35,6 +42,7 @@ export const Route = createFileRoute("/products/$category")({
     subsub: typeof s.subsub === "string" ? s.subsub : undefined,
     brand: typeof s.brand === "string" ? s.brand : undefined,
     series: typeof s.series === "string" ? s.series : undefined,
+    price: typeof s.price === "string" ? s.price : undefined,
   }),
   component: CategoryPage,
 });
@@ -44,7 +52,7 @@ const pageKey = (p: string) => `page:${p}`;
 
 function CategoryPage() {
   const { category } = Route.useParams();
-  const { sub, subsub, brand, series } = Route.useSearch();
+  const { sub, subsub, brand, series, price } = Route.useSearch();
   const [cat, setCat] = useState<CategoryMeta | null>(null);
   const [leaf, setLeaf] = useState<LeafFile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,24 +67,17 @@ function CategoryPage() {
       if (cancelled) return;
       setCat(c);
       const resolved = resolveLeaf(c ?? undefined, sub, subsub);
-      if (!resolved) {
-        setLoading(false);
-        return;
-      }
+      if (!resolved) { setLoading(false); return; }
       loadLeafFile(resolved.file).then((lf) => {
         if (cancelled) return;
         setLeaf(lf);
         setLoading(false);
       });
     });
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [category, sub, subsub]);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [brand, series, sub, subsub, category]);
+  useEffect(() => { setCurrentPage(1); }, [brand, series, sub, subsub, category, price]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -102,8 +103,15 @@ function CategoryPage() {
     () =>
       products
         .filter((p) => !brand || p.brand === brand)
-        .filter((p) => !series || p.series === series),
-    [products, brand, series],
+        .filter((p) => !series || p.series === series)
+        .filter((p) => {
+          if (!price) return true;
+          const range = PRICE_RANGES.find((r) => r.key === price);
+          if (!range) return true;
+          if (p.price_aud == null) return false;
+          return range.test(p.price_aud);
+        }),
+    [products, brand, series, price],
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
@@ -128,27 +136,35 @@ function CategoryPage() {
   const currentSub = sub ? cat?.subcategories.find((s) => s.slug === sub) : undefined;
   const title = subsub
     ? currentSub?.sub_subcategories.find((x) => x.slug === subsub)?.label
-    : sub
-      ? currentSub?.label
-      : cat?.label ?? category;
+    : sub ? currentSub?.label : cat?.label ?? category;
 
   return (
     <div className="py-6 space-y-5 max-w-7xl mx-auto">
       <div className="px-4 md:px-6 space-y-2">
         <Breadcrumb category={cat} sub={sub} subsub={subsub} />
-        <h1 className="text-[28px] md:text-4xl font-extrabold capitalize text-black">
-          {title}
-        </h1>
+        <h1 className="text-[28px] md:text-4xl font-extrabold capitalize text-black">{title}</h1>
         {leaf && (
           <p className="text-sm text-[#6E6E73]">
             Showing {(safePage - 1) * PRODUCTS_PER_PAGE + 1}–
-            {Math.min(safePage * PRODUCTS_PER_PAGE, filtered.length)} of {filtered.length}{" "}
-            products
+            {Math.min(safePage * PRODUCTS_PER_PAGE, filtered.length)} of {filtered.length} products
           </p>
         )}
       </div>
 
       {!loading && !leaf && cat && <CategoryPicker category={cat} sub={sub} />}
+
+      {/* Mobile filter bar — shown only when a leaf is loaded */}
+      {leaf && (
+        <MobileFilters
+          leaf={leaf}
+          category={category}
+          sub={sub}
+          subsub={subsub}
+          brand={brand}
+          series={series}
+          price={price}
+        />
+      )}
 
       <div className="md:flex md:gap-6 md:px-6">
         {leaf && (
@@ -165,33 +181,13 @@ function CategoryPage() {
         )}
 
         <div className="flex-1 min-w-0 space-y-4">
-          {(brand || series) && (
-            <div className="flex flex-wrap gap-2 px-4 md:px-0">
-              {brand && (
-                <FilterChip
-                  label={`Brand: ${brand}`}
-                  to={{ category, search: { sub, subsub } }}
-                />
-              )}
-              {series && (
-                <FilterChip
-                  label={`Series: ${series}`}
-                  to={{ category, search: { sub, subsub, brand } }}
-                />
-              )}
-            </div>
-          )}
-
           {loading ? (
             <p className="px-4 text-[#6E6E73] text-sm">Loading…</p>
           ) : !leaf ? null : filtered.length === 0 ? (
             <p className="px-4 text-[#6E6E73] text-sm">No products match.</p>
           ) : (
             <>
-              <ProductGrid
-                products={visibleProducts}
-                onProductClick={handleProductClick}
-              />
+              <ProductGrid products={visibleProducts} onProductClick={handleProductClick} />
               <Pagination
                 page={safePage}
                 totalPages={totalPages}
@@ -203,44 +199,268 @@ function CategoryPage() {
           )}
         </div>
       </div>
-
-      {leaf && (
-        <Sheet>
-          <SheetTrigger asChild>
-            <button
-              type="button"
-              className="md:hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 bg-black text-white rounded-full px-7 py-3.5 text-sm font-semibold shadow-[0_4px_16px_rgba(0,0,0,0.15)]"
-            >
-              <Filter className="h-4 w-4" />
-              Brands & Series
-            </button>
-          </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            className="max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white border-0 [&>button]:hidden"
-          >
-            <div className="mx-auto w-10 h-1 rounded-full bg-[#E0E0E0] mb-4" />
-            <SheetHeader>
-              <SheetTitle className="text-center text-lg font-bold">
-                Brands & Series
-              </SheetTitle>
-            </SheetHeader>
-            <div className="mt-4">
-              <BrandSeriesPanel
-                leaf={leaf}
-                category={category}
-                sub={sub}
-                subsub={subsub}
-                brand={brand}
-                series={series}
-              />
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
     </div>
   );
 }
+
+// ─── Mobile Filter Bar ────────────────────────────────────────────────────────
+
+function MobileFilters({
+  leaf,
+  category,
+  sub,
+  subsub,
+  brand,
+  series,
+  price,
+}: {
+  leaf: LeafFile;
+  category: string;
+  sub?: string;
+  subsub?: string;
+  brand?: string;
+  series?: string;
+  price?: string;
+}) {
+  const [brandOpen, setBrandOpen] = useState(false);
+  const [seriesOpen, setSeriesOpen] = useState(false);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const [brandSearch, setBrandSearch] = useState("");
+  const navigate = useNavigate();
+
+  const activePriceLabel = price ? PRICE_RANGES.find((r) => r.key === price)?.label : null;
+  const activeBrandEntry = brand ? leaf.brands.find((b) => b.name === brand) : null;
+  const seriesList = activeBrandEntry ? (leaf.series_index[activeBrandEntry.name] ?? []) : [];
+  const hasFilters = !!(brand || price);
+
+  const filteredBrands = brandSearch.trim()
+    ? leaf.brands.filter((b) => b.name.toLowerCase().includes(brandSearch.toLowerCase()))
+    : leaf.brands;
+
+  const navTo = (s: Search) =>
+    navigate({
+      to: "/products/$category",
+      params: { category },
+      search: { sub, subsub, ...s },
+    });
+
+  return (
+    <div className="md:hidden px-4 space-y-2">
+      {/* Pill row */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {/* Brand pill / tag */}
+        {brand ? (
+          <Link
+            to="/products/$category"
+            params={{ category }}
+            search={{ sub, subsub, price }}
+            className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
+          >
+            {brand}
+            <X className="h-3.5 w-3.5" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => { setBrandSearch(""); setBrandOpen(true); }}
+            className="shrink-0 flex-1 inline-flex items-center justify-center gap-2 bg-white border border-[#E0E0E0] px-4 py-2.5 text-[13px] font-medium text-black"
+          >
+            <Tag className="h-3.5 w-3.5 text-[#6E6E73]" />
+            Brand
+            <ChevronDown className="h-3.5 w-3.5 text-[#6E6E73] ml-auto" />
+          </button>
+        )}
+
+        {/* Series pill — only when brand selected and has series */}
+        {brand && seriesList.length > 0 && (
+          series ? (
+            <Link
+              to="/products/$category"
+              params={{ category }}
+              search={{ sub, subsub, brand, price }}
+              className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
+            >
+              {series}
+              <X className="h-3.5 w-3.5" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSeriesOpen(true)}
+              className="shrink-0 inline-flex items-center gap-2 bg-white border border-[#E0E0E0] px-4 py-2.5 text-[13px] font-medium text-black"
+            >
+              Series
+              <ChevronDown className="h-3.5 w-3.5 text-[#6E6E73]" />
+            </button>
+          )
+        )}
+
+        {/* Price pill / tag */}
+        {price ? (
+          <Link
+            to="/products/$category"
+            params={{ category }}
+            search={{ sub, subsub, brand, series }}
+            className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
+          >
+            {activePriceLabel}
+            <X className="h-3.5 w-3.5" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPriceOpen(true)}
+            className="shrink-0 flex-1 inline-flex items-center justify-center gap-2 bg-white border border-[#E0E0E0] px-4 py-2.5 text-[13px] font-medium text-black"
+          >
+            <DollarSign className="h-3.5 w-3.5 text-[#6E6E73]" />
+            Price
+            <ChevronDown className="h-3.5 w-3.5 text-[#6E6E73] ml-auto" />
+          </button>
+        )}
+      </div>
+
+      {/* Clear all */}
+      {hasFilters && (
+        <Link
+          to="/products/$category"
+          params={{ category }}
+          search={{ sub, subsub }}
+          className="inline-flex items-center gap-1 text-[12px] text-[#9E9E9E] underline underline-offset-2"
+        >
+          Clear all filters
+        </Link>
+      )}
+
+      {/* ── Brand bottom sheet ── */}
+      <Sheet open={brandOpen} onOpenChange={setBrandOpen}>
+        <SheetContent
+          side="bottom"
+          className="h-[78vh] bg-white border-0 p-0 [&>button]:hidden flex flex-col"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] shrink-0">
+            <h2 className="text-[18px] font-bold text-black">Brands</h2>
+            <button type="button" onClick={() => setBrandOpen(false)} className="p-1">
+              <X className="h-5 w-5 text-[#6E6E73]" />
+            </button>
+          </div>
+
+          {/* Search */}
+          <div className="px-4 py-3 border-b border-[#F0F0F0] shrink-0">
+            <div className="flex items-center gap-2 border border-[#E0E0E0] px-3 py-2.5">
+              <Search className="h-4 w-4 text-[#9E9E9E] shrink-0" />
+              <input
+                type="text"
+                placeholder="Search brand..."
+                value={brandSearch}
+                onChange={(e) => setBrandSearch(e.target.value)}
+                className="flex-1 text-[14px] outline-none bg-transparent placeholder:text-[#C0C0C0]"
+              />
+            </div>
+          </div>
+
+          {/* Brand list */}
+          <div className="flex-1 overflow-y-auto">
+            {filteredBrands.map((b) => (
+              <button
+                key={b.slug}
+                type="button"
+                onClick={() => {
+                  setBrandOpen(false);
+                  navTo({ brand: b.name, series: undefined, price });
+                }}
+                className="w-full flex items-center px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
+              >
+                <span className="flex-1 text-[15px] text-black text-left">{b.name}</span>
+                <span className="text-[14px] font-semibold text-[#5B3DF5] mr-3">
+                  {b.product_count}
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />
+              </button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* ── Series bottom sheet ── */}
+      <Sheet open={seriesOpen} onOpenChange={setSeriesOpen}>
+        <SheetContent
+          side="bottom"
+          className="h-[65vh] bg-white border-0 p-0 [&>button]:hidden flex flex-col"
+        >
+          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] shrink-0">
+            <h2 className="text-[18px] font-bold text-black">Series — {brand}</h2>
+            <button type="button" onClick={() => setSeriesOpen(false)} className="p-1">
+              <X className="h-5 w-5 text-[#6E6E73]" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            {seriesList.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => {
+                  setSeriesOpen(false);
+                  navTo({ brand, series: s, price });
+                }}
+                className="w-full flex items-center px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
+              >
+                <span className="flex-1 text-[15px] text-black text-left uppercase tracking-wide">
+                  {s}
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />
+              </button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* ── Price bottom sheet ── */}
+      <Sheet open={priceOpen} onOpenChange={setPriceOpen}>
+        <SheetContent
+          side="bottom"
+          className="h-auto bg-white border-0 p-0 [&>button]:hidden flex flex-col"
+        >
+          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0]">
+            <h2 className="text-[18px] font-bold text-black">Price</h2>
+            <button type="button" onClick={() => setPriceOpen(false)} className="p-1">
+              <X className="h-5 w-5 text-[#6E6E73]" />
+            </button>
+          </div>
+
+          {/* Any price */}
+          <button
+            type="button"
+            onClick={() => { setPriceOpen(false); navTo({ brand, series, price: undefined }); }}
+            className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA]"
+          >
+            <span className={`text-[15px] ${!price ? "font-bold text-black" : "text-[#6E6E73]"}`}>
+              Any Price
+            </span>
+            {!price && <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />}
+          </button>
+
+          {PRICE_RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => { setPriceOpen(false); navTo({ brand, series, price: r.key }); }}
+              className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA]"
+            >
+              <span className={`text-[15px] ${price === r.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
+                {r.label}
+              </span>
+              {price === r.key && <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />}
+            </button>
+          ))}
+          <div className="h-6" />
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+// ─── Breadcrumb ───────────────────────────────────────────────────────────────
 
 function Breadcrumb({
   category,
@@ -253,9 +473,7 @@ function Breadcrumb({
 }) {
   if (!category) return null;
   const subMeta = sub ? category.subcategories.find((s) => s.slug === sub) : undefined;
-  const subsubMeta = subsub
-    ? subMeta?.sub_subcategories.find((x) => x.slug === subsub)
-    : undefined;
+  const subsubMeta = subsub ? subMeta?.sub_subcategories.find((x) => x.slug === subsub) : undefined;
   return (
     <nav className="text-xs text-[#6E6E73] flex items-center gap-1.5 capitalize flex-wrap">
       <Link to="/" className="text-[#7C3AED] hover:underline">Home</Link>
@@ -291,25 +509,7 @@ function Breadcrumb({
   );
 }
 
-function FilterChip({
-  label,
-  to,
-}: {
-  label: string;
-  to: { category: string; search: Search };
-}) {
-  return (
-    <Link
-      to="/products/$category"
-      params={{ category: to.category }}
-      search={to.search}
-      className="inline-flex items-center gap-1 text-xs bg-[#F3F0FF] text-[#7C3AED] px-3 py-1.5 rounded-full font-medium"
-    >
-      {label}
-      <X className="h-3 w-3" />
-    </Link>
-  );
-}
+// ─── Desktop Brand/Series Panel ───────────────────────────────────────────────
 
 function BrandSeriesPanel({
   leaf,
@@ -327,9 +527,6 @@ function BrandSeriesPanel({
   series?: string;
 }) {
   const [expanded, setExpanded] = useState<string | null>(brand ?? null);
-  const prices = leaf.products.map((p) => p.price_aud).filter((p): p is number => p != null);
-  const min = prices.length ? Math.min(...prices) : null;
-  const max = prices.length ? Math.max(...prices) : null;
 
   return (
     <div className="p-2 text-sm">
@@ -403,14 +600,11 @@ function BrandSeriesPanel({
           );
         })}
       </ul>
-      {min != null && max != null && (
-        <p className="px-3 py-3 text-center text-[12px] text-[#9E9E9E]">
-          {formatPrice(min)} — {formatPrice(max)}
-        </p>
-      )}
     </div>
   );
 }
+
+// ─── Category Picker (no leaf loaded yet) ────────────────────────────────────
 
 function CategoryPicker({
   category,
@@ -419,15 +613,14 @@ function CategoryPicker({
   category: CategoryMeta;
   sub?: string;
 }) {
-  const currentSub = sub
-    ? category.subcategories.find((s) => s.slug === sub)
-    : undefined;
+  const currentSub = sub ? category.subcategories.find((s) => s.slug === sub) : undefined;
 
   type Entry = {
     slug: string;
     label: string;
     count: number;
     search: { sub?: string; subsub?: string };
+    parentSlug?: string;
   };
 
   let entries: Entry[] = [];
@@ -437,6 +630,7 @@ function CategoryPicker({
       label: ss.label,
       count: ss.count,
       search: { sub: currentSub.slug, subsub: ss.slug },
+      parentSlug: currentSub.slug,
     }));
   } else {
     entries = category.subcategories.map((s: SubCategoryMeta) => ({
@@ -461,14 +655,12 @@ function CategoryPicker({
               className="flex items-center gap-3 p-2 rounded-lg hover:bg-white transition-colors"
             >
               <img
-                src={subcategoryImage(e.slug)}
+                src={e.parentSlug ? subSubImage(e.parentSlug, e.slug) : subcategoryImage(e.slug)}
                 alt=""
                 className="h-9 w-9 object-contain shrink-0"
                 onError={onImageError}
               />
-              <span className="text-[15px] text-black capitalize flex-1">
-                {e.label}
-              </span>
+              <span className="text-[15px] text-black capitalize flex-1">{e.label}</span>
               <span className="text-xs text-[#9E9E9E]">{e.count}</span>
               <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
             </Link>
